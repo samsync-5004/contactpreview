@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+  <title>Contact Us</title>
+
+  <!-- Karla font files - using local for better performance -->
+  <style>
+    @font-face {
+      font-family: 'Karla';
+      src: url('./assets/fonts/Karla-VariableFont_wght.ttf') format('truetype');
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Karla';
+      src: url('./assets/fonts/Karla-Italic-VariableFont_wght.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: italic;
+      font-display: swap;
+    }
+  </style>
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="page-bg">
+    <section class="form-wrapper" aria-labelledby="contact-heading">
+      <div class="form-card">
+        <h1 id="contact-heading">Contact Us</h1>
+
+        <form id="contact-form" novalidate>
+          <!-- Name row -->
+          <div class="row two-cols">
+            <label class="field">
+              <span class="label-text">First Name <span class="req">*</span></span>
+              <input 
+                type="text" 
+                name="firstName" 
+                id="firstName" 
+                required
+              >
+              <span class="error" aria-live="polite"></span>
+            </label>
+
+            <label class="field">
+              <span class="label-text">Last Name <span class="req">*</span></span>
+              <input 
+                type="text" 
+                name="lastName" 
+                id="lastName" 
+                required
+              >
+              <span class="error" aria-live="polite"></span>
+            </label>
+          </div>
+
+          <!-- Email -->
+          <label class="field">
+            <span class="label-text">Email Address <span class="req">*</span></span>
+            <input 
+              type="email" 
+              name="email" 
+              id="email" 
+              required 
+              placeholder="you@example.com"
+            >
+            <span class="error" aria-live="polite"></span>
+          </label>
+
+          <!-- Query type selection -->
+          <fieldset class="field query-field">
+            <legend class="label-text">Query Type <span class="req">*</span></legend>
+            <div class="query-grid">
+              <label class="radio-pill">
+                <input type="radio" name="queryType" value="general" required>
+                <span class="pill-content">General Enquiry</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="queryType" value="support" required>
+                <span class="pill-content">Support Request</span>
+              </label>
+            </div>
+            <span class="error" aria-live="polite"></span>
+          </fieldset>
+
+          <!-- Message area -->
+          <label class="field">
+            <span class="label-text">Message <span class="req">*</span></span>
+            <textarea 
+              name="message" 
+              id="message" 
+              rows="5" 
+              required
+            ></textarea>
+            <span class="error" aria-live="polite"></span>
+          </label>
+
+          <!-- Consent checkbox -->
+          <label class="consent">
+            <input type="checkbox" name="consent" id="consent" required>
+            <span>I consent to being contacted by the team <span class="req">*</span></span>
+          </label>
+
+          <button type="submit" class="submit-btn">Submit</button>
+        </form>
+
+        <!-- Success message (hidden by default) -->
+        <div id="success" class="success" hidden>
+          <img src="./assets/images/icon-success-check.svg" alt="success checkmark">
+          <h2>Message Sent!</h2>
+          <p>Thanks for completing the form. We'll be in touch soon!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="attribution">
+    Challenge by <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>.
+    Coded by <a href="#">Your Name Here</a>.
+  </footer>
+
+  <script>
+    (function initForm() {
+      const form = document.getElementById('contact-form');
+      const successMsg = document.getElementById('success');
+      
+      const inputs = {
+        firstName: document.getElementById('firstName'),
+        lastName: document.getElementById('lastName'),
+        email: document.getElementById('email'),
+        message: document.getElementById('message'),
+        consent: document.getElementById('consent')
+      };
+
+      // Display error for a field
+      function displayError(element, msg) {
+        const container = element.closest('.field') 
+          || element.closest('fieldset') 
+          || element.closest('.consent');
+        
+        if (!container) return;
+        
+        const errorSpan = container.querySelector('.error');
+        if (errorSpan) {
+          errorSpan.textContent = msg;
+        }
+        
+        element.setAttribute('aria-invalid', 'true');
+      }
+
+      // Clear all error messages
+      function resetErrors() {
+        form.querySelectorAll('.error').forEach(err => {
+          err.textContent = '';
+        });
+        
+        form.querySelectorAll('[aria-invalid]').forEach(field => {
+          field.removeAttribute('aria-invalid');
+        });
+      }
+
+      // Validate and handle form submission
+      form.addEventListener('submit', function handleSubmit(e) {
+        e.preventDefault();
+        resetErrors();
+
+        const queryTypeSelected = form.querySelector('input[name="queryType"]:checked');
+        let hasErrors = false;
+
+        // Validate first name
+        if (!inputs.firstName.value.trim()) {
+          displayError(inputs.firstName, 'This field is required');
+          hasErrors = true;
+        }
+
+        // Validate last name
+        if (!inputs.lastName.value.trim()) {
+          displayError(inputs.lastName, 'This field is required');
+          hasErrors = true;
+        }
+
+        // Validate email
+        if (!inputs.email.value.trim()) {
+          displayError(inputs.email, 'This field is required');
+          hasErrors = true;
+        } else if (!/^\S+@\S+\.\S+$/.test(inputs.email.value)) {
+          displayError(inputs.email, 'Please enter a valid email address');
+          hasErrors = true;
+        }
+
+        // Validate query type
+        if (!queryTypeSelected) {
+          const queryFieldset = form.querySelector('.query-field');
+          const queryError = queryFieldset.querySelector('.error');
+          if (queryError) {
+            queryError.textContent = 'Please select a query type';
+          }
+          hasErrors = true;
+        }
+
+        // Validate message
+        if (!inputs.message.value.trim()) {
+          displayError(inputs.message, 'This field is required');
+          hasErrors = true;
+        }
+
+        // Validate consent
+        if (!inputs.consent.checked) {
+          displayError(inputs.consent, 'To submit this form, please consent to being contacted');
+          hasErrors = true;
+        }
+
+        // If all valid, show success
+        if (!hasErrors) {
+          form.style.display = 'none';
+          successMsg.hidden = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
